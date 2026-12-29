@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Creator Performance Copilot",
+  title: "Enora",
   description:
     "AI copilot for posting timing, winning reel styles, audience insights, and creator experiments.",
 };

@@ -307,19 +307,7 @@ async function insertInBatches(
   }
 }
 
-async function main() {
-  const dryRun = process.argv.includes("--dry-run");
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!dryRun && (!supabaseUrl || !serviceKey)) {
-    console.error(
-      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local.\n" +
-        "Copy .env.example to .env.local and fill your Supabase keys, or run with --dry-run to preview."
-    );
-    process.exit(1);
-  }
-
+export function generateSeedDataset() {
   const creatorId = crypto.randomUUID();
 
   // --- 1. Build 120 post blueprints (70% reel = 84, 20% carousel = 24, 10% static = 12) ---
@@ -717,6 +705,40 @@ async function main() {
     },
   ];
 
+  return {
+    creatorRow,
+    postsRows,
+    metricsRows,
+    tagsRows,
+    commentsRows,
+    audienceRows,
+    experimentsRows,
+  };
+}
+
+async function main() {
+  const dryRun = process.argv.includes("--dry-run");
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!dryRun && (!supabaseUrl || !serviceKey)) {
+    console.error(
+      "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local.\n" +
+        "Copy .env.example to .env.local and fill your Supabase keys, or run with --dry-run to preview."
+    );
+    process.exit(1);
+  }
+
+  const {
+    creatorRow,
+    postsRows,
+    metricsRows,
+    tagsRows,
+    commentsRows,
+    audienceRows,
+    experimentsRows,
+  } = generateSeedDataset();
+
   // --- 6. Write to Supabase unless --dry-run ---
   if (!dryRun) {
     const supabase = createClient(supabaseUrl!, serviceKey!, {
@@ -851,7 +873,10 @@ async function main() {
   console.log(`  "Day in my life" 4-week trend (oldest -> newest): ${dimlWeeks.join(" -> ")}`);
 }
 
-main().catch((err) => {
-  console.error("Seed failed:", err);
-  process.exit(1);
-});
+const isDirectRun = process.argv[1]?.replace(/\\/g, "/").endsWith("scripts/seed.ts");
+if (isDirectRun) {
+  main().catch((err) => {
+    console.error("Seed failed:", err);
+    process.exit(1);
+  });
+}

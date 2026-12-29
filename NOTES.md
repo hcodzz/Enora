@@ -1,4 +1,4 @@
-# Creator Performance Copilot — Project Notes
+# Enora — Project Notes
 
 ## Goal
 Solo hackathon web app helping social media creators know when to post, which reel styles work, who their audience is, and remember past advice and experiments.
@@ -49,4 +49,16 @@ Solo hackathon web app helping social media creators know when to post, which re
   - Aligned `supabase/schema.sql` columns with the seed & feature specs (`hashtags`, `duration_sec`, `posted_at`, `reach`/`comments` in `post_metrics`, structured `topic`/`hook_style`/`tone`/`cta_type` in `post_tags`, `sentiment` in `comments`, `gender_split` in `audience_snapshots`, `start_date`/`end_date`/`verdict` in `experiments`).
   - Created `scripts/seed.ts` (`npx tsx scripts/seed.ts`, plus `--dry-run` preview mode) generating 1 demo creator (`@hyderabad.rasoi`, Ananya Rao), 120 posts over 90 days (84 reels / 24 carousels / 12 static), 120 `post_metrics`, 120 `post_tags`, 500 `comments` (~30% questions with repeated topics in English/Hinglish/Telugu-English), 3 weekly `audience_snapshots`, and 3 `experiments` (`confirmed`, `rejected`, `inconclusive`), with all 6 planted patterns + ±16–18% noise.
   - Verified `npx tsc --noEmit` passes and ran `npx tsx scripts/seed.ts --dry-run` (live Supabase seeding awaits `.env.local` with Supabase keys + running `supabase/schema.sql` in Supabase SQL Editor).
-- **Next**: Run `scripts/seed.ts` against live Supabase once `.env.local` is configured, or proceed to Task 3 (`lib/supabase.ts`, `lib/llm.ts`, `lib/memory.ts`, `scripts/seed-memory.ts`).
+- **Task 3 (Completed — Analytics Layer & Read API Routes)**:
+  - Defined TypeScript interfaces for DB tables and API responses in `lib/types.ts`.
+  - Created server-only Supabase admin client + query helpers in `lib/supabase.ts`.
+  - Implemented pure analytics helpers in `lib/analytics.ts` (`engagementRate`, `getBaselines`, `buildHeatmap` in IST with `<2` posts nulled, `styleRollup`, `detectFatigue` over 14d vs prior 14d with 4-week trend, and `summarize`).
+  - Added `GET /api/dashboard?days=7|30`, `GET /api/audience`, and `GET /api/posts`.
+  - Verified `npx tsc --noEmit` and `npm run build` pass cleanly; applied `supabase/schema.sql` (plus RLS enabled and `service_role` table grants) to Supabase project `ldvjhhylvpmqabxkalvu`, ran `npx tsx scripts/seed.ts` live, and verified `GET /api/dashboard?days=7`, `GET /api/audience`, and `GET /api/posts` all return HTTP `200` with live Supabase data (top slot: Friday 7:00 PM IST at `2.12x`, `"Day in my life"` flagged at `40.6%` drop, `"question hook"` at `1.52x`).
+- **Task 4 (Completed — LLM, Hindsight Memory, `scripts/seed-memory.ts`, & AI API Routes)**:
+  - Implemented `lib/llm.ts` (`groq-sdk`, default `llama-3.3-70b-versatile` with `GROQ_MODEL` override and automatic `model_not_found` fallback to `openai/gpt-oss-120b` / `qwen/qwen3.8-27b` / `openai/gpt-oss-20b`, supporting both JSON completion and multi-round tool calling).
+  - Implemented `lib/memory.ts` (`@vectorize-io/hindsight-client`, bank `"creator-demo"`, optional `HINDSIGHT_API_KEY`).
+  - Created `scripts/seed-memory.ts` retaining 8 creator experiences/goals/experiment verdicts into `"creator-demo"` (`--dry-run` verified; live seeding awaits `HINDSIGHT_API_KEY` for `https://api.hindsight.ai` or a local Hindsight URL).
+  - Added `POST /api/post-mortem`, `GET/POST /api/memory`, `GET/POST/PATCH /api/experiments`, and `GET/POST /api/chat` (5 Groq tools + Supabase persistence).
+  - Verified `npx tsc --noEmit`, `npm run build`, and live calls to `/api/experiments`, `/api/memory`, `/api/post-mortem`, and `/api/chat`.
+- **Next**: Proceed to Task 5 — Build the 4 UI screens (`/`, `/audience`, `/post-mortem`, `/memory`) + navigation using Tailwind + shadcn/ui + Recharts.

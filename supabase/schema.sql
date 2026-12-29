@@ -1,4 +1,4 @@
--- Creator Performance Copilot - Supabase Postgres Schema
+-- Enora - Supabase Postgres Schema
 -- 8 tables: creators, posts, post_metrics, post_tags, audience_snapshots, comments, experiments, chat_messages
 -- Note: memory_notes is intentionally omitted; long-term memory lives in Hindsight (bank: "creator-demo").
 
@@ -108,3 +108,24 @@ create index if not exists idx_comments_post on comments (post_id);
 create index if not exists idx_comments_question_topic on comments (question_topic) where is_question = true;
 create index if not exists idx_experiments_creator_start on experiments (creator_id, start_date desc);
 create index if not exists idx_chat_messages_creator_created on chat_messages (creator_id, created_at asc);
+
+alter table creators enable row level security;
+alter table posts enable row level security;
+alter table post_metrics enable row level security;
+alter table post_tags enable row level security;
+alter table audience_snapshots enable row level security;
+alter table comments enable row level security;
+alter table experiments enable row level security;
+alter table chat_messages enable row level security;
+
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table
+  public.creators,
+  public.posts,
+  public.post_metrics,
+  public.post_tags,
+  public.audience_snapshots,
+  public.comments,
+  public.experiments,
+  public.chat_messages
+to service_role;
